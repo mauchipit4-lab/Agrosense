@@ -17,7 +17,7 @@ function demoStore() {
     mode: "demo",
     onAuth(cb) { setTimeout(() => cb({ uid, email: "demo", name: "Demo" }), 0); },
     signIn() {}, signOut() {},
-    isAdmin: () => true,
+    isAdmin: () => false,
     async getProfile() { return read("profile", null); },
     async createProfile(_u, p) { write("profile", { ...p, status: "approved", kriadu: new Date().toISOString() }); },
     async touch() {
