@@ -1,0 +1,46 @@
+{
+  "nota": "DRAFT: loron to'o koiler mak estimativa jerál. Presiza ekstensionista agríkola valida ba kada munisípiu.",
+  "crops": [
+    { "id": "hare", "tet": "Hare", "en": "Rice", "group": "staple", "loron": 120 },
+    { "id": "batar", "tet": "Batar", "en": "Maize", "group": "staple", "loron": 100 },
+    { "id": "ai-farina", "tet": "Ai-farina", "en": "Cassava", "group": "staple", "loron": 270 },
+    { "id": "fehuk-midar", "tet": "Fehuk midar", "en": "Sweet potato", "group": "staple", "loron": 120 },
+    { "id": "fore-rai", "tet": "Fore-rai", "en": "Peanut", "group": "cash", "loron": 100 },
+    { "id": "soya", "tet": "Soya", "en": "Soybean", "group": "cash", "loron": 95 },
+    { "id": "ai-manas", "tet": "Ai-manas", "en": "Chili", "group": "vegetable", "loron": 90 },
+    { "id": "tomate", "tet": "Tomate", "en": "Tomato", "group": "vegetable", "loron": 80 },
+    { "id": "mostarda", "tet": "Mostarda", "en": "Mustard greens", "group": "vegetable", "loron": 35 },
+    { "id": "kangkung", "tet": "Kangkung", "en": "Water spinach", "group": "vegetable", "loron": 30 },
+    { "id": "repolhu", "tet": "Repolhu", "en": "Cabbage", "group": "vegetable", "loron": 80 },
+    { "id": "beringela", "tet": "Beringela", "en": "Eggplant", "group": "vegetable", "loron": 90 },
+    { "id": "kafe", "tet": "Kafé", "en": "Coffee", "group": "cash", "loron": null },
+    { "id": "nuu", "tet": "Nu'u", "en": "Coconut", "group": "cash", "loron": null },
+    { "id": "seluk", "tet": "Seluk", "en": "Other", "group": "other", "loron": null }
+  ],
+  "municipalities": [
+    { "id": "aileu", "naran": "Aileu", "lat": -8.73, "lon": 125.57 },
+    { "id": "ainaro", "naran": "Ainaro", "lat": -8.99, "lon": 125.51 },
+    { "id": "atauro", "naran": "Ataúru", "lat": -8.24, "lon": 125.58 },
+    { "id": "baucau", "naran": "Baucau", "lat": -8.47, "lon": 126.45 },
+    { "id": "bobonaro", "naran": "Bobonaro", "lat": -8.99, "lon": 125.22 },
+    { "id": "covalima", "naran": "Covalima", "lat": -9.31, "lon": 125.26 },
+    { "id": "dili", "naran": "Díli", "lat": -8.56, "lon": 125.58 },
+    { "id": "ermera", "naran": "Ermera", "lat": -8.72, "lon": 125.44 },
+    { "id": "lautem", "naran": "Lautém", "lat": -8.52, "lon": 127.0 },
+    { "id": "liquica", "naran": "Liquiçá", "lat": -8.59, "lon": 125.34 },
+    { "id": "manatuto", "naran": "Manatuto", "lat": -8.51, "lon": 126.01 },
+    { "id": "manufahi", "naran": "Manufahi", "lat": -9.0, "lon": 125.65 },
+    { "id": "oecusse", "naran": "Oé-Cusse", "lat": -9.2, "lon": 124.38 },
+    { "id": "viqueque", "naran": "Viqueque", "lat": -8.86, "lon": 126.36 }
+  ],
+  "expenseCategories": [
+    { "id": "fini", "tet": "Fini", "en": "Seeds" },
+    { "id": "adubu", "tet": "Adubu", "en": "Fertilizer" },
+    { "id": "ekipamentu", "tet": "Ekipamentu", "en": "Tools" },
+    { "id": "transporte", "tet": "Transporte", "en": "Transport" },
+    { "id": "servisu", "tet": "Selu servisu", "en": "Labor" },
+    { "id": "bee", "tet": "Bee / irigasaun", "en": "Irrigation" },
+    { "id": "koiler", "tet": "Gastu koiler", "en": "Harvest costs" },
+    { "id": "seluk", "tet": "Seluk", "en": "Other" }
+  ]
+}
