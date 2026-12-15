@@ -46,3 +46,22 @@ If the admin page shows an error about an "index", click the link in the error (
 4. Farmer groups and cooperatives.
 5. Portuguese language.
 6. Organization manager role.
+
+## AgroSense Assistant (chat)
+A chat button (bottom right) opens the assistant. It answers in **Tetum, English or Portuguese**, following the language the farmer writes in. It uses **no AI service and costs nothing**: it works with fixed rules and the farmer's own records.
+
+| Farmers can ask | Examples | Uses |
+|---|---|---|
+| Weather | "Tempu aban oinsá?", "What's the weather tomorrow?" | `weather.js` (Open-Meteo, same data as the Weather page; at most 1 request per 30 min) |
+| Farm | "Ha'u iha to'os hira?", "Hatudu ha'u-nia kuda", "Bainhira mak ha'u kuda tomate?" | the farmer's farms and plantings |
+| Money | "Ha'u gasta hira fulan ne'e?", "What is my profit?", "Quanto gastei este mês?" | `economics()` in `agents.js` |
+| Record by chat | "Ha'u kuda tomate ohin", "I spent $12.50 on seeds", "Vendi milho 20 dólares" | saves only after the farmer taps **Sin, rai / Yes, save** |
+| Advice | watering, soil, fertilizer, planting, harvest, pests | general guidance in `assistant.js` (`KB`) |
+
+How a message is processed (`assistant.js`): check length → detect language → finish any open step (amount, crop, farm, yes/no) → recognize the intent → run one handler → reply with buttons. No loops, no self-calls.
+
+Privacy: the assistant only reads the signed-in farmer's own records (and the Firestore rules enforce this once Firebase is on). Chat history is stored on the farmer's own device, per account, last 60 messages; the bin icon clears it.
+
+Files: `assistant.js` (logic), `chat.js` (chat screen), `weather.js` (shared weather service).
+To add advice topics: add an entry to `KB` in `assistant.js` with `words` and `text` for tet/en/pt; have an extension officer check it.
+An optional AI model can be connected later at `fallbackModel` in `assistant.js`; the app does not need it.

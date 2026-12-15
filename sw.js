@@ -1,6 +1,6 @@
 // Offline support. Change VERSION each time you upload new files.
-const VERSION = "as-v3";
-const FILES = ["./", "index.html", "style.css", "app.js", "agents.js", "store.js", "i18n.js", "config.js", "data/crops.json", "manifest.json", "icon.svg"];
+const VERSION = "as-v4";
+const FILES = ["./", "index.html", "style.css", "app.js", "agents.js", "assistant.js", "chat.js", "weather.js", "store.js", "i18n.js", "config.js", "data/crops.json", "manifest.json", "icon.svg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== VERSION).map((x) => caches.delete(x)))));

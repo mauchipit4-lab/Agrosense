@@ -1,5 +1,7 @@
 import { t, getLang, toggleLang } from "./i18n.js";
 import { getStore } from "./store.js";
+import { getForecast, cachedWeather } from "./weather.js";
+import { mountChat, unmountChat } from "./chat.js";
 import { reminders, economics, weatherAdvice, communityStats, harvestEstimate, fmtDate, isoToday } from "./agents.js";
 
 const $ = (id) => document.getElementById(id);
@@ -251,22 +253,13 @@ async function moneyView() {
 }
 
 /* Weather: Open-Meteo (free, no key). Last result cached for offline use. */
-function cachedWeather() { try { return JSON.parse(localStorage.getItem("as-weather")); } catch { return null; } }
 async function weather() {
   const mun = REF.municipalities.find((m) => m.id === profile.munisipiu) || REF.municipalities.find((m) => m.id === "dili");
   const box = h("div", null, h("p", { class: "muted" }, t("loading")));
   setView(h("h2", null, `${t("weather_for")} ${mun.naran}`), box);
-  let w = cachedWeather(), fresh = false;
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${mun.lat}&longitude=${mun.lon}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=Asia%2FDili&forecast_days=7`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    w = { mun: mun.id, at: new Date().toISOString(), daily: j.daily };
-    try { localStorage.setItem("as-weather", JSON.stringify(w)); } catch {}
-    fresh = true;
-  } catch {}
-  if (!w || w.mun !== mun.id) { box.replaceChildren(h("p", { class: "err" }, t("weather_err"))); return; }
+  const w = await getForecast(mun);
+  const fresh = !!(w && w.fresh);
+  if (!w) { box.replaceChildren(h("p", { class: "err" }, t("weather_err"))); return; }
   const d = w.daily, adv = weatherAdvice(d);
   box.replaceChildren(...[
     adv ? h("div", { class: "card alert " + adv.level }, t(adv.key)) : null,
@@ -373,7 +366,7 @@ async function route() {
 async function onUser(u) {
   user = u;
   $("btnOut").hidden = !u || S.mode === "demo";
-  if (!u) { profile = null; loginView(); return; }
+  if (!u) { profile = null; unmountChat(); loginView(); return; }
   try { profile = await S.getProfile(u.uid); } catch { profile = null; }
   if (!profile) { registerView(); return; }
   if (profile.status === "blocked") { $("nav").hidden = true; setView(h("div", { class: "card center" }, t("blocked"))); return; }
@@ -385,6 +378,16 @@ async function onUser(u) {
   }
   S.touch(u.uid);
   route();
+  mountChat({
+    uid: u.uid,
+    appLang: getLang,
+    ref: REF,
+    profile: () => profile,
+    list: (c) => S.list(user.uid, c),
+    add: (c, d) => S.add(user.uid, c, d),
+    forecast: () => getForecast(REF.municipalities.find((m) => m.id === profile.munisipiu) || REF.municipalities.find((m) => m.id === "dili")),
+    onChange: () => route()
+  });
 }
 
 function start() { if (user) onUser(user); }
