@@ -15,7 +15,8 @@ function demoStore() {
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   return {
     mode: "demo",
-    onAuth(cb) { setTimeout(() => cb({ uid, email: "demo", name: "Demo" }), 0); },
+    onAuth(cb) { setTimeout(() => cb({ uid, email: "", name: "" }), 0); },
+    resetDemo() { ["profile", ...COLLS].forEach((k) => { try { localStorage.removeItem(key(k)); } catch {} }); },
     signIn() {}, signOut() {},
     isAdmin: () => false,
     async getProfile() { return read("profile", null); },
