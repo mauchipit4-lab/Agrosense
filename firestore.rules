@@ -1,0 +1,35 @@
+rules_version = '2';
+// Firebase console > Firestore Database > Rules: paste, replace YOUR_EMAIL@gmail.com, Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == "YOUR_EMAIL@gmail.com" && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function approved(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.status == "approved";
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      // Register once, always as a pending farmer.
+      allow create: if isOwner(uid) && request.resource.data.status == "pending" && request.resource.data.role == "farmer"
+        && request.resource.data.konsente == true && request.resource.data.naran is string && request.resource.data.naran.size() <= 80;
+      // A farmer may only update their "last active" time; the admin can change status.
+      allow update: if isAdmin() || (isOwner(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["ultimuAtivu"]));
+      allow delete: if isAdmin();
+
+      // Farm data: only the approved owner writes it; the admin can read it.
+      match /{coll}/{id} {
+        allow read: if (isOwner(uid) && approved(uid)) || isAdmin();
+        allow write: if isOwner(uid) && approved(uid) && coll in ["farms", "plantings", "money"];
+      }
+    }
+
+    // Admin dashboard reads all farms/plantings/money (collection group queries).
+    match /{path=**}/farms/{id} { allow read: if isAdmin(); }
+    match /{path=**}/plantings/{id} { allow read: if isAdmin(); }
+    match /{path=**}/money/{id} { allow read: if isAdmin(); }
+  }
+}

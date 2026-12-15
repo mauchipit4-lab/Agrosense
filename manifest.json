@@ -1,0 +1,3 @@
+{ "name": "AgroSense", "short_name": "AgroSense", "description": "Jestaun to'os ba agrikultor Timor-Leste",
+  "start_url": "./", "display": "standalone", "background_color": "#f6f1e7", "theme_color": "#1f4d36", "lang": "tet",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
