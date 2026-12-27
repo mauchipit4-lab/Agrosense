@@ -8,8 +8,7 @@ export const fmtDate = (d) => {
   const x = d instanceof Date ? d : parseDate(d);
   return `${String(x.getDate()).padStart(2, "0")}/${String(x.getMonth() + 1).padStart(2, "0")}/${x.getFullYear()}`;
 };
-export const isoToday = () => {
-  const d = new Date();
+export const isoToday = (d = new Date()) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
@@ -39,9 +38,11 @@ export function reminders(plantings, cropById) {
   return out.sort((a, b) => a.sort - b.sort);
 }
 
-/* Agent 4 — Economics: totals, profit, and per-crop breakdown (this year). */
-export function economics(money, year = new Date().getFullYear()) {
-  const rows = money.filter((m) => String(m.data || "").startsWith(String(year)));
+/* Agent 4 — Economics: totals, profit, and per-crop breakdown for the last 12 months.
+   Not "this year": the wet season crosses New Year, and totals must not fall to zero on 1 January. */
+export function economics(money, now = new Date()) {
+  const from = isoToday(new Date(now.getFullYear() - 1, now.getMonth(), now.getDate() + 1));
+  const rows = money.filter((m) => String(m.data || "") >= from);
   const sum = (arr) => arr.reduce((s, m) => s + (Number(m.montante) || 0), 0);
   const spent = sum(rows.filter((m) => m.tipu === "gastu"));
   const earned = sum(rows.filter((m) => m.tipu === "rendimentu"));
@@ -68,19 +69,10 @@ export function weatherAdvice(daily) {
   return { key: "w_ok", level: "low" };
 }
 
-/* Agent 5 — Community: admin statistics from real records only. */
-export function communityStats(users, farms, plantings) {
-  const now = Date.now();
-  const farmers = users.filter((u) => u.role !== "admin");
-  const active = farmers.filter((u) => u.ultimuAtivu && now - new Date(u.ultimuAtivu).getTime() <= 30 * DAY).length;
-  const count = (arr, f) => arr.reduce((m, x) => { const k = f(x) || "?"; m[k] = (m[k] || 0) + 1; return m; }, {});
-  return {
-    total: farmers.length,
-    pending: farmers.filter((u) => u.status === "pending").length,
-    active,
-    farms: farms.length,
-    area: plantings.filter((p) => p.status !== "done").reduce((s, p) => s + (Number(p.area) || 0), 0),
-    byMun: count(farmers, (u) => u.munisipiu),
-    byCrop: count(plantings.filter((p) => p.status !== "done"), (p) => p.crop)
-  };
+/* One day of the forecast, for the week-ahead garden */
+export function dayAdvice(rain, tmax) {
+  return rain >= 30 ? "d_heavy" : rain >= 5 ? "d_rain" : tmax >= 32 ? "d_hot" : "d_ok";
 }
+/* Vegetables and root crops that suffer most when water stands around the roots */
+export const HATES_WATER = ["tomate", "ai-manas", "beringela", "repolhu", "mostarda", "fore-rai", "fehuk-midar"];
+

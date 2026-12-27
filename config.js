@@ -1,7 +1,3 @@
-// Leave null to try the app in demo mode (data stays on one device).
-// To go live: paste your Firebase web config here (see README.md, Phase B).
-export const firebaseConfig = null;
-
-// Your Google email: this account becomes the administrator.
-// Write the same email in firestore.rules.
-export const ADMIN_EMAIL = "";
+// Address of the AgroSense server (accounts, records, AI advice, officer review), for example "https://my-server.example".
+// Leave empty when the server itself serves this app. Never put an API key in this file: it is public.
+export const API_URL = "";

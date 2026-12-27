@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+agrosense_data/
+*.db
+officer_password.txt

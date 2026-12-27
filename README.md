@@ -1,67 +1,89 @@
-# AgroSense – slice 1 (free)
+# AgroSense
 
-Farm management for Timor-Leste farmers. Tetum + English. No external AI, no paid services.
-Runs as a website (GitHub Pages, free) + Firebase Spark plan (free) + Open-Meteo weather (free, no key).
+**AI farm advice for Timor-Leste, in Tetun, that knows the farmer's crops and local weather, and is checked by extension officers.**
 
-## What works now
+![AgroSense icon](icon-192.png)
+
+## How it works
+
+1. A farmer creates an account with a phone number and a 6-digit PIN, and records what they planted and when.
+2. They ask a question by text or photo, or tap **Make a plan** for the week.
+3. The AI answers using their crops, the age of each crop and the 7-day forecast for their municipality.
+4. The answer is labelled "not checked yet". An extension officer approves or corrects it, riskiest questions first.
+5. Good answers become guides. Guides work without a signal, and the AI uses them as its first source.
+
 | Part | What it does |
 |---|---|
-| Registration | Farmer ID, name, municipality, post, suco, aldeia, phone, consent. New farmers wait for approval. |
-| My farm | Farms (size, municipality), plantings (crop, date, area), harvest estimate, mark harvested + kg. |
-| Money | Expenses by category, sales, profit or loss per crop and for the year (USD). |
-| Weather | 7-day rain and temperature for the farmer's municipality + simple warnings. Works offline with the last forecast. |
-| Home | Reminders (harvest soon, harvest due, check pests) + money summary + weather warning. |
-| Admin | Farmers, pending, active in 30 days, farms, planted area, charts by municipality and crop, approve/block, filter, CSV. |
-| Offline | App opens without internet; Firebase keeps data on the phone and syncs later. |
+| Ask AI | Answers appear while the AI writes (first words usually after 1 to 3 seconds). Photos, weekly plan, steps to tick off, suggested questions, certainty, urgent cases flagged. If one model stalls, a second one answers |
+| Officers (`/officer`) | Check answers, manage guides, give a new PIN to a farmer who forgot it, see impact: farmers, women, return visits, accuracy |
+| Account | Phone number and PIN. The same records on every phone the farmer logs in to. Edit, change PIN, delete everything |
+| Farm and money | Farms, plantings, harvest estimates, costs, sales, profit per crop. Saved on the phone first, then in the farmer's account |
+| Weather | 7-day forecast and simple warnings (Open-Meteo) |
+| Rain radar | 3D map of all 14 municipalities: rain of the last 60 days compared with the 2001-2020 mean, and the next 7 days. Open without an account at `/#radar` |
+| Week ahead | Tap a day on the home screen: the 3D field shows its rain and which crops need protection |
+| Voice | Ask by speaking. The words appear in the box to check before sending. The recording is not saved. **Tetum speech is not tested yet** |
+| Quick chat | Fast answers from the farmer's own records, using fixed rules. Passes farming questions to Ask AI |
+| Weak signal | The app opens offline. Records and questions wait on the phone and are sent later. Creating an account and logging in need a signal |
 
-The "agents" are in `agents.js`: plain rules (farm, planning, economics, weather, community). Easy to read and check.
+## Start it on your computer
 
-## Phase A: Try it and publish (demo mode, 10 minutes)
-1. GitHub (account mauchipit4-lab) > **New repository** > name `agrosense` > Public > Create.
-2. **uploading an existing file** > drag in ALL files and the `data` folder > **Commit changes**.
-3. **Settings > Pages** > Branch `main`, `/ (root)` > Save. After 1–3 minutes: `https://mauchipit4-lab.github.io/agrosense/`
-4. In demo mode, data stays on that one phone. Use it to test and show partners.
+You need Python and a Gemini API key in a file named `.env` (in this folder or the one above it): `GEMINI_API_KEY=your-key`
 
-## Phase B: Go live with Firebase (free)
-1. console.firebase.google.com > **Create project** `agrosense` (Analytics can be off).
-2. **Authentication > Get started > Google > Enable**. Then **Settings > Authorized domains > Add** `mauchipit4-lab.github.io`.
-3. **Firestore Database > Create database** > location near Asia > production mode.
-4. **Firestore > Rules**: paste `firestore.rules`, replace `YOUR_EMAIL@gmail.com` with your email, **Publish**.
-5. **Project settings > Your apps > Web (</>)** > Register > copy the config.
-6. On GitHub, edit `config.js`: paste the config instead of `null`, and your email in `ADMIN_EMAIL`. Commit.
-7. Also edit `sw.js`: change `as-v1` to `as-v2` (do this after every update).
-8. Open the app, register yourself, then approve yourself: Firebase console > Firestore > `users` > your document > change `status` to `approved`. From then on, approve farmers in the **Admin** tab.
+```powershell
+py -m pip install -r agrosense/server/requirements.txt
+```
 
-If the admin page shows an error about an "index", click the link in the error (Firebase creates it in a minute).
+```powershell
+py agrosense/server/server.py
+```
+
+- Farmers: http://localhost:8010
+- Officers: http://localhost:8010/officer (the password is created in `agrosense_data/officer_password.txt`, next to this folder)
+
+Visitors can tap **Look around with an example farm** without an account. Example farms are labelled and never counted in the impact numbers.
+
+## Files
+
+- **This folder**: the app that runs on the phone. It needs the server for accounts and AI, so GitHub Pages alone is not enough.
+- **`server/`**: accounts, records, officer review and impact (`server.py`), AI (`ai.py`), database (`database.py`), tests (`test_server.py`).
+- **Rain radar data**: `data/timor.json` holds the borders (© OpenStreetMap contributors, ODbL, via geoBoundaries) and normal rain. Recent rain is ERA5 through Open-Meteo: an estimate for areas about 25 km wide that arrives about 5 days late, not a measurement on one field. Below 60 mm of normal rain the app says "dry season" instead of comparing.
+- **`agrosense_data/`** (outside this folder): the database and officer password when it runs on your own computer. **Never upload it.**
+
+## Put it online (free)
+
+Two free services: **Render** runs the server, **Neon** keeps the data. Free Render servers lose their files when they restart, so the database must be Neon.
+
+1. **GitHub:** upload the contents of this folder to the repository.
+2. **Neon** (https://neon.com): create a project and copy its connection string. It starts with `postgresql://`. Treat it like a password.
+3. **Render** (https://render.com): choose **New > Blueprint** and pick the repository. `render.yaml` fills in the settings. Render asks for three secrets:
+   - `GEMINI_API_KEY`: the key from your `.env` file
+   - `DATABASE_URL`: the string from Neon
+   - `OFFICER_PASSWORD`: a new, long password for extension officers
+4. Open the address Render gives you. Create an account, add a farm, then log in on a second phone.
+
+Good to know:
+
+- A free server sleeps after 15 minutes without visitors. The next visitor waits about one minute. **Open the app a few minutes before you show it to anyone.**
+- After every change to the app, raise `VERSION` in `sw.js`.
+- Limits you can change with settings: `AI_PER_DAY` (300) and `AI_EXAMPLE_PER_DAY` (100, visitors using the example farm).
 
 ## Before real farmers use it
-- `data/crops.json` days-to-harvest are DRAFT estimates. Ask an extension officer to check them.
-- Municipality weather points are approximate (one point per municipality).
-- Check all Tetum text in `i18n.js`.
 
-## Next slices (one small session each)
-1. Pest & disease checklist (reuse Doutor Modo `problems.json`).
-2. Planting calendar per municipality (validated data).
-3. Market prices (user-submitted, clearly labeled).
-4. Farmer groups and cooperatives.
-5. Portuguese language.
-6. Organization manager role.
+- [ ] A fluent Tetun speaker checks `i18n.js` **and at least 20 AI answers**. The AI sometimes writes wrong or mixed Tetun.
+- [ ] An extension officer checks the 5 starter guides, the days to harvest in `data/crops.json` and the advice in `assistant.js`.
+- [ ] Decide who may read farmers' data, and check the Gemini terms: on the free tier Google may use what is sent to improve its products.
+- [ ] Decide how the database is backed up. Nothing does this automatically yet.
 
-## AgroSense Assistant (chat)
-A chat button (bottom right) opens the assistant. It answers in **Tetum, English or Portuguese**, following the language the farmer writes in. It uses **no AI service and costs nothing**: it works with fixed rules and the farmer's own records.
+## Privacy and safety
 
-| Farmers can ask | Examples | Uses |
-|---|---|---|
-| Weather | "Tempu aban oinsá?", "What's the weather tomorrow?" | `weather.js` (Open-Meteo, same data as the Weather page; at most 1 request per 30 min) |
-| Farm | "Ha'u iha to'os hira?", "Hatudu ha'u-nia kuda", "Bainhira mak ha'u kuda tomate?" | the farmer's farms and plantings |
-| Money | "Ha'u gasta hira fulan ne'e?", "What is my profit?", "Quanto gastei este mês?" | `economics()` in `agents.js` |
-| Record by chat | "Ha'u kuda tomate ohin", "I spent $12.50 on seeds", "Vendi milho 20 dólares" | saves only after the farmer taps **Sin, rai / Yes, save** |
-| Advice | watering, soil, fertilizer, planting, harvest, pests | general guidance in `assistant.js` (`KB`) |
+- The farmer agrees before anything is sent to the AI. Their name and phone number are not included.
+- Photos are made smaller on the phone, which also removes the GPS position.
+- The AI is told never to give pesticide doses and to say when it is unsure.
+- PINs are stored scrambled (scrypt), and 8 wrong tries lock a phone number for 15 minutes. The phone number is not checked by SMS.
+- Farmers can delete their questions, or their whole account with everything in it.
 
-How a message is processed (`assistant.js`): check length → detect language → finish any open step (amount, crop, farm, yes/no) → recognize the intent → run one handler → reply with buttons. No loops, no self-calls.
+## Tests
 
-Privacy: the assistant only reads the signed-in farmer's own records (and the Firestore rules enforce this once Firebase is on). Chat history is stored on the farmer's own device, per account, last 60 messages; the bin icon clears it.
-
-Files: `assistant.js` (logic), `chat.js` (chat screen), `weather.js` (shared weather service).
-To add advice topics: add an entry to `KB` in `assistant.js` with `words` and `text` for tet/en/pt; have an extension officer check it.
-An optional AI model can be connected later at `fallbackModel` in `assistant.js`; the app does not need it.
+```powershell
+py -m unittest discover -s agrosense/server
+```

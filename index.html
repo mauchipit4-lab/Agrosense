@@ -3,22 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f4d36">
+<meta name="theme-color" content="#05211c">
 <title>AgroSense</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="AgroSense: AI farm advice for Timor-Leste in Tetun, using your crops and local weather, checked by extension officers.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <img src="icon.svg" alt="" width="36" height="36">
-    <div><h1>AgroSense <span id="demoBadge" class="badge" hidden></span></h1><p id="tagline"></p></div>
+    <div><h1>AgroSense <span id="exampleBadge" class="badge" hidden></span></h1><p id="tagline"></p></div>
   </div>
   <div class="topbtns">
-    <button id="btnLang" class="ghost" type="button"></button>
-    <button id="btnOut" class="ghost" type="button" hidden></button>
+    <button id="btnChat" class="round" type="button" hidden></button>
+    <div id="lang" class="lang" role="group" aria-label="Lian / Language">
+      <button type="button" data-lang="tet" lang="tet" aria-label="Tetun">TET</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+    <button id="btnAccount" class="round" type="button" hidden></button>
   </div>
 </header>
 <p id="banner" class="banner" role="status" hidden></p>

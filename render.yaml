@@ -1,0 +1,22 @@
+# Render reads this file and sets up the web service by itself (New > Blueprint).
+# It asks for the three secret values; they are never saved in GitHub.
+services:
+  - type: web
+    name: agrosense
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r server/requirements.txt
+    startCommand: python server/server.py
+    healthCheckPath: /api/status
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: HOST
+        value: 0.0.0.0
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OFFICER_PASSWORD
+        sync: false

@@ -33,7 +33,7 @@ export function detectLang(text, fallback) {
 /* ---------------- replies (Tetum first) ---------------- */
 const M = {
   tet: {
-    hello: "Bondia! Ha'u asistente AgroSense. Bele husu kona-ba tempu, ita-nia to'os ka osan. Bele mós hakerek buat ne'ebé ita halo, hanesan \"Ha'u kuda tomate ohin\".",
+    hello: "Olá! Ha'u asistente AgroSense. Bele husu kona-ba tempu, ita-nia to'os ka osan. Bele mós hakerek buat ne'ebé ita halo, hanesan \"Ha'u kuda tomate ohin\".",
     help: "Ha'u bele ajuda ho:\n• Tempu: \"Tempu aban oinsá?\"\n• To'os: \"Hatudu ha'u-nia kuda\"\n• Osan: \"Ha'u gasta hira fulan ne'e?\"\n• Rai atividade: \"Ha'u kuda batar ohin\", \"Ha'u gasta $10 ba fini\"\n• Konsellu: \"Oinsá fakar bee?\"",
     not_understood: "Deskulpa, ha'u la komprende. Koko husu ho liafuan seluk, ka hili ida iha okos.",
     empty: "Hakerek pergunta ida uluk.",
@@ -57,10 +57,10 @@ const M = {
     acts: "Atividade ikus:\n{list}",
     acts_none: "Seidauk iha atividade.",
     spent_month: "Fulan ne'e ita gasta {amt}.",
-    spent_year: "Tinan ne'e gastu total {amt}.",
-    revenue: "Rendimentu tinan ne'e: {amt}.",
-    profit: "Lukru tinan ne'e: {amt} (rendimentu {earned} − gastu {spent}).",
-    loss: "Tinan ne'e lakon {amt} (rendimentu {earned} − gastu {spent}).",
+    spent_year: "Fulan 12 ikus gastu total {amt}.",
+    revenue: "Rendimentu fulan 12 ikus: {amt}.",
+    profit: "Lukru fulan 12 ikus: {amt} (rendimentu {earned} − gastu {spent}).",
+    loss: "Fulan 12 ikus lakon {amt} (rendimentu {earned} − gastu {spent}).",
     money_none: "Seidauk iha rejistu osan.",
     c_plant: "Ha'u bele rai ida-ne'e?\nKuda {crop} iha {farm}, data {date}.",
     c_expense: "Ha'u bele rai ida-ne'e?\nGastu {amt} ({cat}){crop}, data {date}.",
@@ -72,6 +72,7 @@ const M = {
     yes: "Sin, rai", no: "Lae", open_farm: "Loke Ha'u-nia to'os", open_money: "Loke Osan", open_weather: "Loke Tempu",
     q_weather: "Tempu aban oinsá?", q_crops: "Hatudu ha'u-nia kuda", q_profit: "Ha'u-nia lukru hira?", q_plant: "Ha'u kuda tomate ohin", q_water: "Oinsá fakar bee?",
     kb_note: "Konsellu jerál. Ba ita-nia área, husu ekstensionista agríkola.",
+    ask_ai: "Husu AI",
     act_plant: "Kuda", sale_word: "Faan"
   },
   en: {
@@ -99,10 +100,10 @@ const M = {
     acts: "Recent activity:\n{list}",
     acts_none: "No activity yet.",
     spent_month: "This month you spent {amt}.",
-    spent_year: "Total expenses this year: {amt}.",
-    revenue: "Revenue this year: {amt}.",
-    profit: "Profit this year: {amt} (revenue {earned} − expenses {spent}).",
-    loss: "Loss this year: {amt} (revenue {earned} − expenses {spent}).",
+    spent_year: "Total expenses in the last 12 months: {amt}.",
+    revenue: "Revenue in the last 12 months: {amt}.",
+    profit: "Profit in the last 12 months: {amt} (revenue {earned} − expenses {spent}).",
+    loss: "Loss in the last 12 months: {amt} (revenue {earned} − expenses {spent}).",
     money_none: "No money records yet.",
     c_plant: "Shall I save this?\nPlanted {crop} at {farm}, date {date}.",
     c_expense: "Shall I save this?\nExpense {amt} ({cat}){crop}, date {date}.",
@@ -114,6 +115,7 @@ const M = {
     yes: "Yes, save", no: "No", open_farm: "Open My farm", open_money: "Open Money", open_weather: "Open Weather",
     q_weather: "What's the weather tomorrow?", q_crops: "Show my crops", q_profit: "What is my profit?", q_plant: "I planted tomatoes today", q_water: "How should I water?",
     kb_note: "General advice. For your area, ask an agricultural extension officer.",
+    ask_ai: "Ask the AI",
     act_plant: "Planted", sale_word: "Sold"
   },
   pt: {
@@ -156,6 +158,7 @@ const M = {
     yes: "Sim, guardar", no: "Não", open_farm: "Abrir quinta", open_money: "Abrir dinheiro", open_weather: "Abrir tempo",
     q_weather: "Como está o tempo amanhã?", q_crops: "Mostra as minhas culturas", q_profit: "Qual é o meu lucro?", q_plant: "Plantei tomate hoje", q_water: "Como regar?",
     kb_note: "Conselho geral. Para a sua zona, pergunte a um extensionista agrícola.",
+    ask_ai: "Perguntar à IA",
     act_plant: "Plantou", sale_word: "Venda de"
   }
 };
@@ -235,7 +238,7 @@ const money = (n) => usd.format(Number(n) || 0);
 
 /* ---------------- intent vocabulary ---------------- */
 const W = {
-  greet: ["bondia", "botarde", "bonoite", "ola", "hello", "hi", "halo", "hey", "bom dia", "boa tarde"],
+  greet: ["bondia", "botarde", "bonoite", "ola", "hello", "hi", "hey", "bom dia", "boa tarde"],
   help: ["ajuda", "help", "saida mak ita bele", "what can you", "o que podes", "o que pode", "ajudar"],
   weather: ["tempu", "udan", "weather", "rain", "forecast", "tempo", "chuva", "previsao", "previzaun", "manas", "temperatur"],
   tomorrow: ["aban", "tomorrow", "amanha"], today: ["ohin", "today", "hoje"],
@@ -283,6 +286,9 @@ export function createAssistant(ctx) {
     { label: say(lang, "q_plant"), send: say(lang, "q_plant") },
     { label: say(lang, "q_water"), send: say(lang, "q_water") }
   ];
+  // hands the farmer's own words to the "Ask AI" screen
+  let lastRaw = "";
+  const askAI = (lang) => ({ label: say(lang, "ask_ai"), askAI: lastRaw });
   const go = (lang, key, hash) => ({ label: say(lang, key), href: hash });
 
   /* --- service handlers --- */
@@ -362,7 +368,7 @@ export function createAssistant(ctx) {
 
   function knowledge(lang, t) {
     const k = KB.find((e) => has(t, e.words));
-    return k ? reply(lang, k.text[lang] + "\n\n" + say(lang, "kb_note")) : null;
+    return k ? reply(lang, k.text[lang] + "\n\n" + say(lang, "kb_note"), [askAI(lang)]) : null;
   }
 
   /* --- conversational data entry: draft → missing info → confirmation → save --- */
@@ -429,6 +435,7 @@ export function createAssistant(ctx) {
     const raw = String(input || "").trim();
     if (!raw) return reply(lang0, say(lang0, "empty"));
     if (raw.length > 300) return reply(lang0, say(lang0, "too_long"));
+    lastRaw = raw;
     const t = norm(raw);
     const lang = detectLang(raw, lang0);
 
@@ -468,11 +475,11 @@ export function createAssistant(ctx) {
     const k = knowledge(lang, t);
     if (k) return k;
     if (has(t, W.help)) return reply(lang, say(lang, "help"), suggestions(lang));
-    if (has(t, W.greet)) return reply(lang, say(lang, "hello"), suggestions(lang));
+    if (has(t, W.greet) && t.split(" ").length <= 4) return reply(lang, say(lang, "hello"), suggestions(lang));
     if (typeof fallbackModel === "function") {
       try { const r = await fallbackModel(raw, lang); if (r) return reply(lang, r); } catch {}
     }
-    return reply(lang, say(lang, "not_understood"), suggestions(lang));
+    return reply(lang, say(lang, "not_understood"), [askAI(lang), ...suggestions(lang)]);
   }
 
   return {

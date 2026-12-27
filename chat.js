@@ -66,7 +66,9 @@ export function mountChat(ctx) {
   form.addEventListener("submit", (e) => { e.preventDefault(); const v = input.value.trim(); if (v) { input.value = ""; ask(v, v); } else input.focus(); });
 }
 
-export function unmountChat() { if (root) root.remove(); root = null; state = null; }
+export const openChat = () => { if (state) toggle(true); };
+export const refreshChat = () => { if (state) { refreshLabels(); state.lastLang = null; } };
+export function unmountChat() { document.body.classList.remove("chat-open"); if (root) root.remove(); root = null; state = null; }
 
 const L = () => UI[state && state.ctx.appLang() === "en" ? "en" : "tet"];
 function refreshLabels() {
@@ -118,9 +120,10 @@ function bubble(m) {
 function chips(list) {
   const box = el("div", "chips");
   (list || []).forEach((c) => {
-    const btn = el("button", "chip" + (c.href ? " go" : ""), c.label); btn.type = "button";
+    const btn = el("button", "chip" + (c.href || c.askAI ? " go" : ""), c.label); btn.type = "button";
     btn.addEventListener("click", () => {
       if (state.busy) return;
+      if (c.askAI) { toggle(false); state.ctx.askAI(c.askAI); return; }
       if (c.href) { location.hash = c.href; if (window.innerWidth < 700) toggle(false); return; }
       box.remove();
       ask(c.payload || c.send, c.label);
@@ -132,6 +135,7 @@ function chips(list) {
 
 async function ask(input, shownText) {
   if (state.busy) return;
+  const mineNow = state;
   state.busy = true; state.send.disabled = true;
   const { log, history, bot } = state;
   log.querySelectorAll(".chips").forEach((c) => c.remove());
@@ -146,9 +150,10 @@ async function ask(input, shownText) {
   } catch {
     r = { text: L().err, chips: [] };
   }
+  if (state !== mineNow) return; // logged out or changed account while waiting
   typing.remove();
   if (r.lang) state.lastLang = r.lang;
-  const msg = { who: "bot", text: r.text, chips: (r.chips || []).map((c) => ({ label: c.label, send: c.send, payload: c.payload, href: c.href })), at: new Date().toISOString() };
+  const msg = { who: "bot", text: r.text, chips: (r.chips || []).map((c) => ({ label: c.label, send: c.send, payload: c.payload, href: c.href, askAI: c.askAI })), at: new Date().toISOString() };
   history.push(msg); save();
   log.append(bubble(msg));
   if (msg.chips.length) log.append(chips(msg.chips));

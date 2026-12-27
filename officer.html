@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgroSense: officers</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="officer.css">
+</head>
+<body>
+  <header>
+    <img src="icon.svg" alt="" width="32" height="32">
+    <h1>AgroSense: officers</h1>
+    <button id="logout" class="quiet" hidden>Log out</button>
+  </header>
+  <main class="wide">
+    <form id="login" hidden>
+      <h2>Officer login</h2>
+      <label>Your name (farmers will see it)<input name="name" minlength="2" maxlength="60" required autocomplete="name"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="main">Log in</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+    <div id="work" hidden>
+      <div class="tabs">
+        <button data-tab="queue">Questions to check</button>
+        <button data-tab="library">Guides</button>
+        <button data-tab="impact">Impact</button>
+        <button data-tab="pin">Farmer forgot PIN</button>
+      </div>
+      <p id="message" class="error" role="alert"></p>
+      <div id="view"></div>
+    </div>
+  </main>
+  <script src="officer.js"></script>
+</body>
+</html>
