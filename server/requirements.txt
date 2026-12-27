@@ -1,0 +1,8 @@
+fastapi==0.168.0
+uvicorn==0.56.0
+google-genai==3.9.0
+python-dotenv==1.2.4
+pillow==13.0.0
+psycopg[binary,pool]==3.3.11
+httpx==0.29.0  # only for the tests
+httpx2==2.18.1  # only for the tests
