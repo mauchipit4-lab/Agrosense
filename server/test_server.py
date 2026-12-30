@@ -296,6 +296,11 @@ class Case(unittest.TestCase):
         self.assertEqual([q["text"] for q in self.officer.get("/api/officer/queue").json()["questions"]], ["farmer", "visitor"])
         self.assertEqual(self.ask(context={"season": {**season, "normal": 0}}).status_code, 422)
 
+    def test_tetum_word_list_is_only_sent_for_tetum_answers(self):
+        prompt = lambda text: ai.build_prompt(text, "Dili", [], [], {"lang": "en"})
+        self.assertNotIn("du'ut aat", ai.SYSTEM_INSTRUCTION + prompt("What should I do with my tomato?"))
+        self.assertIn("du'ut aat", prompt("Saida mak ha'u tenke halo ba ha'u-nia tomate?"))
+
     def test_only_app_files_are_public(self):
         for path in ("/", "/app.js", "/data/crops.json", "/officer"):
             self.assertEqual(self.web.get(path).status_code, 200, path)

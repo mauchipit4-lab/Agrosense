@@ -68,8 +68,10 @@ FORMAT
 @@certainty: high, medium or low. Be strict: low whenever a person should check
 @@urgent: yes only if the crop could be lost within days, the problem is spreading fast, or a person or animal may be poisoned. Otherwise no
 @@next: two or three short questions this farmer could ask you next, in the farmer's language, separated by |
-
-TETUN WORDS (only for answers in Tetum; never mix in English or Indonesian words. Say ita to the farmer, never o or imi)
+"""
+# Sent only when the answer must be in Tetum: with every question, these words also ended up in English answers
+TETUM_WORDS = """\
+TETUM WORDS (never mix in English or Indonesian words. Say ita to the farmer, never o or imi)
 leaf tahan; root abut; stem kain; fruit fuan; flower funan; seed fini; soil rai; plant (verb) kuda; harvest koiler; sell faan;
 to water rega; water bee; rain udan; heavy rain udan boot; dry season bailoron; wet season tempu udan; drain or ditch valeta; wet bokon; dry maran;
 yellow kinur; rotten dodok; disease moras; insect insetu; caterpillar lagarta; weeds du'ut aat; to cut ko'a; to remove hasai; to throw away soe; far dook;
@@ -147,6 +149,8 @@ def build_prompt(text, municipality, history, guides, context=None):
             f"Farmer: {h['text'] or '(photo)'}\nAnswer: {h['answer']}" for h in history))
     parts.append("New question: " + (text or "(photo only: diagnose what you see)"))
     language = detect_language(text) or LANGUAGES.get((context or {}).get("lang"), "Tetum")
+    if language == "Tetum":
+        parts.append(TETUM_WORDS)
     parts.append(f"Write everything in {language}: the summary, the steps and the @@next questions.")
     return "\n\n".join(parts)
 
