@@ -54,12 +54,17 @@ export function askView(context) {
   if (waitingText && aiReady()) { const text = waitingText; waitingText = ""; send(text, null); }
 }
 
+/* What is saved, why, who sees it and how to delete it. Also shown when making an account and in "My account". */
+export const privacyNote = (h) => h("details", { class: "guide privacy" }, h("summary", null, t("privacy")),
+  h("ul", { class: "plain" }, ["priv_1", "priv_2", "priv_3", "priv_4", "priv_5"].map((k) => h("li", null, t(k)))));
+
 function consentCard() {
   const { h } = ctx;
   const err = h("p", { class: "err", role: "alert", hidden: true });
   const form = h("form", { class: "card" },
     h("h3", null, t("ai_start")),
     h("ul", { class: "plain" }, ["ai_c1", "ai_c2", "ai_c3"].map((k) => h("li", null, t(k)))),
+    h("p", { class: "note warn" }, t("ai_warn")), privacyNote(h),
     h("label", { class: "check" }, h("input", { type: "checkbox", required: true }), t("ai_consent")),
     err, h("button", { class: "primary full", type: "submit" }, t("ai_go")));
   form.addEventListener("submit", async (e) => {
@@ -136,7 +141,7 @@ function composer() {
   });
   drawPhoto();
   starters = h("div", { class: "starters" });
-  return h("div", { class: "composer" }, starters, err, preview, form);
+  return h("div", { class: "composer" }, starters, err, preview, form, h("p", { class: "ai-warn" }, t("ai_warn")));
 }
 
 /* Suggested questions: first what the AI proposed after the last answer, then ideas from the crops and the weather. */
@@ -235,6 +240,7 @@ export function drawAnswers() {
   after.replaceChildren(...[
     s.library.length ? h("h3", { class: "section" }, t("guides")) : null,
     s.library.length ? h("div", { class: "card paper" }, s.library.map(guideCard)) : null,
+    aiReady() ? h("div", { class: "card paper" }, privacyNote(h)) : null,
     aiReady() ? h("button", { class: "danger", type: "button", onclick: erase }, t("ai_erase")) : null
   ].filter(Boolean));
   document.querySelectorAll("#view details > summary").forEach((x) => { if (opened.has(x.dataset.key || x.textContent)) x.parentElement.open = true; });

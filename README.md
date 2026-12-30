@@ -77,6 +77,9 @@ Good to know:
 ## Privacy and safety
 
 - The farmer agrees before anything is sent to the AI. Their name and phone number are not included.
+- A warning is always visible next to the question box: the AI can be wrong, ask an officer before using chemicals.
+- Every answer asks "Did this help?". The results are in the officer page under Impact.
+- A privacy note in Tetum and English says what is saved, why, who sees it and how to delete it. It is shown when making an account, before the first AI question and in My account.
 - Photos are made smaller on the phone, which also removes the GPS position.
 - The AI is told never to give pesticide doses and to say when it is unsure.
 - PINs are stored scrambled (scrypt), and 8 wrong tries lock a phone number for 15 minutes. The phone number is not checked by SMS.

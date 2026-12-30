@@ -7,7 +7,7 @@ import { mountFarm } from "./farm3d.js";
 import { mountMap, shadeOf } from "./map3d.js";
 import { loadRadar, mapData } from "./radar.js";
 import { openAI, aiReady, eraseAI, closeAI, unsentQuestions } from "./ai.js";
-import { askView, drawAnswers, askNow, aiHomeCard } from "./ask.js";
+import { askView, drawAnswers, askNow, aiHomeCard, privacyNote } from "./ask.js";
 import { reminders, economics, weatherAdvice, dayAdvice, HATES_WATER, harvestEstimate, fmtDate, isoToday, parseDate } from "./agents.js";
 
 const $ = (id) => document.getElementById(id);
@@ -500,6 +500,7 @@ async function accountView() {
         h("button", { class: "ghost", type: "button", onclick: () => dialog(t("change_pin"), [pinField("old", t("old_pin")), pinField("pin", t("new_pin"), true), h("p", { class: "small" }, t("pin_note"))], (d) => S.changePin(d.old, d.pin)) }, t("change_pin")),
         h("button", { class: "ghost", type: "button", onclick: out }, t("logout")))),
     h("p", { class: "muted small" }, t("account_note")),
+    h("div", { class: "card paper" }, privacyNote(h)),
     h("button", { class: "danger", type: "button", onclick: remove }, t("delete_account"))));
 }
 function leave() { closeAI(); drop("as-chat-" + user.uid); location.hash = "#home"; S.enter(); }
@@ -542,7 +543,7 @@ function drawEntry() {
     ? h("div", { class: "reg" }, sendForm("card", [h("h2", null, t("login_title")), phoneField(), pinField("pin", t("pin")), h("p", { class: "small" }, t("pin_forgot"))],
       t("login_btn"), async (d) => { await S.login(d.telefone, d.pin); done(); }), other("register", "no_account"))
     : h("div", { class: "reg" }, sendForm("card", [h("h2", null, t("reg_title")), old ? h("p", { class: "note good" }, t("old_records")) : null,
-      phoneField(old && old.telefone), pinField("pin", t("pin_new"), true), h("p", { class: "small" }, t("pin_help")), ...personFields(old || {}),
+      phoneField(old && old.telefone), pinField("pin", t("pin_new"), true), h("p", { class: "small" }, t("pin_help")), ...personFields(old || {}), privacyNote(h),
       h("label", { class: "check" }, h("input", { type: "checkbox", name: "konsente", required: true }), t("consent"))],
       t("make_account"), async (d) => { await S.register(d, d.pin); done(); }), other("login", "have_account"));
   document.querySelector(".entry").replaceChildren(box);
