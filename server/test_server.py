@@ -16,10 +16,12 @@ from unittest import mock
 TEMP = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["DATA_DIR"] = TEMP.name
 os.environ["OFFICER_PASSWORD"] = "test-only"
+os.environ["LABADAIN_API_KEY"] = ""  # never spend real credit
 # The tests empty every table, so they must never see the real DATABASE_URL from .env
 os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL", "")
 sys.path.insert(0, str(Path(__file__).parent))
 
+import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -301,6 +303,12 @@ class Case(unittest.TestCase):
         self.assertNotIn("du'ut aat", ai.SYSTEM_INSTRUCTION + prompt("What should I do with my tomato?"))
         self.assertIn("du'ut aat", prompt("Saida mak ha'u tenke halo ba ha'u-nia tomate?"))
 
+    def test_words_and_manure_rule_from_the_first_pilot_questions(self):
+        prompt = ai.build_prompt("Oinsa mak ha'u bele kuda kangkung?", "Bobonaro", [], [])
+        for words in ("ke'e rai", "rai mamar", "bee nalihun", "loke valeta", "teen tuan no maran", "Saturday Sábadu", "Never make up a word"):
+            self.assertIn(words, prompt)
+        self.assertIn("Never recommend fresh manure", ai.SYSTEM_INSTRUCTION)
+
     def test_only_app_files_are_public(self):
         for path in ("/", "/app.js", "/data/crops.json", "/officer"):
             self.assertEqual(self.web.get(path).status_code, 200, path)
@@ -372,6 +380,38 @@ class ModelRace(unittest.TestCase):
         self.assertEqual(self.race(a=[RuntimeError("503")], b=["ok"]), "ok")
         self.assertEqual(self.race(a=["half", RuntimeError("cut")], b=["whole"]), "whole")
         self.assertRaises(RuntimeError, self.race, a=[RuntimeError("503")], b=[RuntimeError("503")])
+
+
+class Labadain(unittest.TestCase):
+    """The Tetum AI from Labadain, with a pretend server. Gemini must always be able to take over."""
+
+    def ask(self, text="Oinsa mak ha'u bele kuda kangkung?", photo=None, status=200, key="test"):
+        self.sent, self.gemini = [], []
+        def reply(request):
+            self.sent.append(request)
+            pieces = [{"choices": [{"delta": {"content": x}}]} for x in ("Ke'e ", "rai.\n@@certainty: high")] + [{"choices": []}]
+            return httpx.Response(status, text="".join(f"data: {json.dumps(p)}\n\n" for p in pieces) + "data: [DONE]\n\n")
+        real = ai._stream
+        def stream(model, parts):
+            if model == ai.LABADAIN_MODEL:
+                yield from real(model, parts)
+            else:
+                self.gemini.append(model)
+                yield "Gemini"
+        with mock.patch.dict(os.environ, {"LABADAIN_API_KEY": key, "GEMINI_MODELS": ""}), mock.patch.object(ai, "_stream", stream), \
+                mock.patch.object(ai, "_labadain_client", lambda: httpx.Client(transport=httpx.MockTransport(reply))):
+            return ai.ask(text, photo, "Dili", [], [])["answer"]
+
+    def test_tetum_question_goes_to_labadain(self):
+        self.assertEqual((self.ask(), self.gemini), ("Ke'e rai.", []))
+        body = json.loads(self.sent[0].content)
+        self.assertEqual((body["model"], self.sent[0].headers["authorization"]), (ai.LABADAIN_MODEL, "Bearer test"))
+        self.assertIn("kangkung", body["messages"][1]["content"])
+
+    def test_gemini_takes_over_or_is_used_directly(self):
+        self.assertEqual((self.ask(status=402), len(self.sent)), ("Gemini", 1))  # for example: no credit left
+        for changes in ({"key": ""}, {"photo": b"x"}, {"text": "How do I plant kangkung?"}):
+            self.assertEqual((self.ask(**changes), self.sent), ("Gemini", []), changes)
 
 
 if __name__ == "__main__":
