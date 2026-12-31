@@ -78,6 +78,7 @@ Good to know:
 
 - The farmer agrees before anything is sent to the AI. Their name and phone number are not included.
 - A warning is always visible next to the question box: the AI can be wrong, ask an officer before using chemicals.
+- Tetum questions can go to **Labadain** (LIX, Dili), an AI made for Tetum. It is off until `LABADAIN_API_KEY` is set in Render. Photos and other languages use Gemini, which also takes over when Labadain does not answer.
 - Every answer asks "Did this help?". The results are in the officer page under Impact.
 - A privacy note in Tetum and English says what is saved, why, who sees it and how to delete it. It is shown when making an account, before the first AI question and in My account.
 - Photos are made smaller on the phone, which also removes the GPS position.

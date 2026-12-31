@@ -1,5 +1,5 @@
 // Offline support. Change VERSION each time you upload new files.
-const VERSION = "as-v13";
+const VERSION = "as-v14";
 const FILES = ["./", "index.html", "style.css", "app.js", "agents.js", "ai.js", "ask.js", "farm3d.js", "map3d.js", "radar.js", "voice.js", "assistant.js", "chat.js", "weather.js", "store.js", "i18n.js", "config.js", "data/crops.json", "data/timor.json", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 const SLOW_MS = 4000; // with a weak signal, show the saved copy instead of waiting
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
